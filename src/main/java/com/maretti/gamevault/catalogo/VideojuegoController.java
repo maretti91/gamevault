@@ -1,3 +1,4 @@
+
 package com.maretti.gamevault.catalogo;
 
 import com.maretti.gamevault.catalogo.dto.VideojuegoCreateDTO;
@@ -8,7 +9,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,27 +18,51 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/videojuegos")
-@RequiredArgsConstructor
 public class VideojuegoController {
 
     private final VideojuegoService videojuegoService;
 
-    @Operation(summary = "Borrar un videojuego")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Videojuego borrado correctamente"),
-            @ApiResponse(responseCode = "404", description = "No existe ningún videojuego con ese id")
-    })
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        videojuegoService.delete(id);
-        return ResponseEntity.noContent().build();
+    public VideojuegoController(VideojuegoService videojuegoService) {
+        this.videojuegoService = videojuegoService;
     }
 
-    @Operation(summary = "Actualizar un videojuego existente")
+    @Operation(summary = "Listar todos los videojuegos")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Videojuego actualizado correctamente"),
-            @ApiResponse(responseCode = "400", description = "El cuerpo de la petición no supera las validaciones"),
-            @ApiResponse(responseCode = "404", description = "No existe ningún videojuego con ese id, o el estudio indicado no existe")
+            @ApiResponse(responseCode = "200", description = "Lista de videojuegos")
+    })
+    @GetMapping
+    public ResponseEntity<List<VideojuegoResponseDTO>> getAll() {
+        return ResponseEntity.ok(videojuegoService.findAll());
+    }
+
+    @Operation(summary = "Obtener un videojuego por su id")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Videojuego encontrado"),
+            @ApiResponse(responseCode = "404", description = "Videojuego no encontrado")
+    })
+    @GetMapping("/{id}")
+    public ResponseEntity<VideojuegoResponseDTO> getById(@PathVariable Long id) {
+        return ResponseEntity.ok(videojuegoService.findById(id));
+    }
+
+    @Operation(summary = "Crear un videojuego")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Videojuego creado"),
+            @ApiResponse(responseCode = "400", description = "Datos no válidos")
+    })
+    @PostMapping
+    public ResponseEntity<VideojuegoResponseDTO> create(
+            @Valid @RequestBody VideojuegoCreateDTO dto) {
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(videojuegoService.create(dto));
+    }
+
+    @Operation(summary = "Actualizar un videojuego")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Videojuego actualizado"),
+            @ApiResponse(responseCode = "404", description = "Videojuego no encontrado")
     })
     @PutMapping("/{id}")
     public ResponseEntity<VideojuegoResponseDTO> update(
@@ -48,37 +72,14 @@ public class VideojuegoController {
         return ResponseEntity.ok(videojuegoService.update(id, dto));
     }
 
-    @Operation(summary = "Obtener un videojuego por su id")
+    @Operation(summary = "Eliminar un videojuego")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Videojuego encontrado"),
-            @ApiResponse(responseCode = "404", description = "No existe ningún videojuego con ese id")
+            @ApiResponse(responseCode = "204", description = "Videojuego eliminado"),
+            @ApiResponse(responseCode = "404", description = "Videojuego no encontrado")
     })
-    @GetMapping("/{id}")
-    public ResponseEntity<VideojuegoResponseDTO> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(videojuegoService.findById(id));
-    }
-
-    @Operation(summary = "Listar todos los videojuegos")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Lista de videojuegos (puede estar vacía)")
-    })
-    @GetMapping
-    public ResponseEntity<List<VideojuegoResponseDTO>> getAll() {
-        return ResponseEntity.ok(videojuegoService.findAll());
-    }
-
-    @Operation(summary = "Crear un videojuego nuevo")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Videojuego creado correctamente"),
-            @ApiResponse(responseCode = "400", description = "El cuerpo de la petición no supera las validaciones"),
-            @ApiResponse(responseCode = "404", description = "El estudio indicado no existe")
-    })
-    @PostMapping
-    public ResponseEntity<VideojuegoResponseDTO> create(
-            @Valid @RequestBody VideojuegoCreateDTO dto) {
-
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(videojuegoService.create(dto));
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        videojuegoService.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }

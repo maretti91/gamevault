@@ -4,7 +4,6 @@ package com.maretti.gamevault.catalogo;
 import com.maretti.gamevault.catalogo.dto.EstudioCreateDTO;
 import com.maretti.gamevault.catalogo.dto.EstudioResponseDTO;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,10 +12,13 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor
 public class EstudioService {
 
     private final EstudioRepository estudioRepository;
+
+    public EstudioService(EstudioRepository estudioRepository) {
+        this.estudioRepository = estudioRepository;
+    }
 
     @Transactional(readOnly = true)
     public List<EstudioResponseDTO> findAll() {
@@ -36,6 +38,7 @@ public class EstudioService {
 
     @Transactional
     public EstudioResponseDTO create(EstudioCreateDTO dto) {
+
         Estudio estudio = new Estudio();
 
         estudio.setNombre(dto.nombre());
@@ -48,6 +51,7 @@ public class EstudioService {
 
     @Transactional
     public EstudioResponseDTO update(Long id, EstudioCreateDTO dto) {
+
         Estudio estudio = estudioRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Estudio no encontrado"));
@@ -62,6 +66,7 @@ public class EstudioService {
 
     @Transactional
     public void delete(Long id) {
+
         Estudio estudio = estudioRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Estudio no encontrado"));

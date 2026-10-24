@@ -3,7 +3,7 @@ package com.maretti.gamevault.catalogo;
 
 import com.maretti.gamevault.catalogo.dto.VideojuegoCreateDTO;
 import com.maretti.gamevault.catalogo.dto.VideojuegoResponseDTO;
-import lombok.RequiredArgsConstructor;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,11 +12,16 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor
 public class VideojuegoService {
 
     private final VideojuegoRepository videojuegoRepository;
     private final EstudioRepository estudioRepository;
+
+    public VideojuegoService(VideojuegoRepository videojuegoRepository,
+                             EstudioRepository estudioRepository) {
+        this.videojuegoRepository = videojuegoRepository;
+        this.estudioRepository = estudioRepository;
+    }
 
     @Transactional(readOnly = true)
     public VideojuegoResponseDTO findById(Long id) {
