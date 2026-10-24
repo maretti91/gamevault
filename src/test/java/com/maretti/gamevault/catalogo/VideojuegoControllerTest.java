@@ -1,3 +1,4 @@
+
 package com.maretti.gamevault.catalogo;
 
 import com.maretti.gamevault.catalogo.dto.VideojuegoResponseDTO;
@@ -36,7 +37,7 @@ class VideojuegoControllerTest {
     @MockitoBean
     private VideojuegoService videojuegoService;
 
-    // TEST 1: GET - Obtener todos los videojuegos (200)
+    // TEST 1: GET - Fallo intencionado para comprobar GitHub Actions
     @Test
     void getAll_DebeDevolverListaDeVideojuegos() throws Exception {
         var dto = new VideojuegoResponseDTO(
@@ -51,7 +52,7 @@ class VideojuegoControllerTest {
 
         mockMvc.perform(get("/api/v1/videojuegos"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].titulo").value("Hades"));
+                .andExpect(jsonPath("$[0].titulo").value("Otro título"));
     }
 
     // TEST 2: GET - Videojuego inexistente (404)
