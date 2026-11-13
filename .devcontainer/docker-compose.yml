@@ -1,20 +1,21 @@
-services:
-  app:
-    image: mcr.microsoft.com/devcontainers/base:bookworm
-    volumes:
-      - ..:/workspace:cached
-    command: sleep infinity
 
-  postgres:
-    image: postgres:18-alpine
-    environment:
-      POSTGRES_DB: gamevault_db
-      POSTGRES_USER: gamevault_user
-      POSTGRES_PASSWORD: password123
-    ports:
-      - "5432:5432"
+services:
+  app: # Contenedor donde trabajamos con Java
+    image: mcr.microsoft.com/devcontainers/base:bookworm # Debian Bookworm
     volumes:
-      - postgres_data:/var/lib/postgresql
+      - ..:/workspace:cached # Monta el proyecto en /workspace
+    command: sleep infinity # Mantiene el contenedor activo
+
+  postgres: # Servicio de base de datos
+    image: postgres:18-alpine # PostgreSQL 18
+    environment:
+      POSTGRES_DB: gamevault_db # Nombre de la base de datos
+      POSTGRES_USER: gamevault_user # Usuario
+      POSTGRES_PASSWORD: password123 # Contraseña de desarrollo
+    ports:
+      - "5432:5432" # Puerto Windows:contenedor
+    volumes:
+      - postgres_data:/var/lib/postgresql # Conserva los datos
 
 volumes:
-  postgres_data:
+  postgres_data: # Volumen persistente de PostgreSQL

@@ -1,14 +1,16 @@
 
+
 package com.maretti.gamevault.catalogo;
 
 import com.maretti.gamevault.catalogo.dto.EstudioCreateDTO;
 import com.maretti.gamevault.catalogo.dto.EstudioResponseDTO;
+import com.maretti.gamevault.catalogo.dto.AjustePrecioDTO; // DTO para ajustar precios
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 
-import jakarta.validation.Valid;
+import jakarta.validation.Valid; // Activa las validaciones
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,8 +18,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@RestController
-@RequestMapping("/api/v1/estudios")
+@RestController // Controlador REST
+@RequestMapping("/api/v1/estudios") // Ruta principal
 public class EstudioController {
 
     private final EstudioService estudioService;
@@ -83,4 +85,21 @@ public class EstudioController {
         estudioService.delete(id);
         return ResponseEntity.noContent().build();
     }
+
+    // Ajusta los precios de los videojuegos de un estudio.
+    @Operation(summary = "Ajustar el precio de los videojuegos de un estudio")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Precios ajustados correctamente"),
+            @ApiResponse(responseCode = "400", description = "Porcentaje inválido"),
+            @ApiResponse(responseCode = "404", description = "Estudio no encontrado")
+    })
+    @PostMapping("/{id}/ajustar-precio")
+    public ResponseEntity<Void> ajustarPrecio(
+            @PathVariable Long id,
+            @Valid @RequestBody AjustePrecioDTO dto) {
+
+        estudioService.ajustarPrecio(id, dto.porcentaje()); // Ejecuta el ajuste
+        return ResponseEntity.noContent().build(); // HTTP 204
+    }
 }
+

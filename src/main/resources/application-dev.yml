@@ -1,17 +1,25 @@
+
 spring:
   config:
     activate:
-      on-profile: dev
+      on-profile: dev # Configuración exclusiva del perfil dev
+
   datasource:
-    url: jdbc:postgresql://postgres:5432/gamevault_db
-    username: gamevault_user
-    password: password123
+    url: jdbc:postgresql://postgres:5432/gamevault_db # Conexión a PostgreSQL
+    username: gamevault_user # Usuario de la base de datos
+    password: password123 # Contraseña del entorno local
+
   jpa:
     hibernate:
-      ddl-auto: update
-    show-sql: true
+      ddl-auto: update # Actualiza las tablas sin recrearlas
+    show-sql: true # Muestra las consultas SQL en consola
+    defer-datasource-initialization: true # Ejecuta data.sql después de Hibernate
+
+  sql:
+    init:
+      mode: always # Ejecuta data.sql en cada arranque
 
 springdoc:
   swagger-ui:
-    path: /documentacion
-    operations-sorter: method
+    path: /documentacion # Ruta de Swagger UI
+    operations-sorter: method # Ordena las operaciones por método HTTP

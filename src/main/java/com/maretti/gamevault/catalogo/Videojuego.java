@@ -1,28 +1,28 @@
+
 package com.maretti.gamevault.catalogo;
 
+import jakarta.persistence.*; // Anotaciones JPA
+import lombok.Getter;        // Genera los getters
+import lombok.Setter;        // Genera los setters
+import java.math.BigDecimal;  // Precios decimales
+import java.time.LocalDate;   // Fechas sin hora
 
-import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
-import java.math.BigDecimal;
-import java.time.LocalDate;
-
-@Entity
-@Table(name = "videojuego")
+@Entity // Entidad gestionada por JPA
+@Table(name = "videojuego") // Tabla de PostgreSQL
 @Getter
 @Setter
 public class Videojuego {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id // Clave primaria
+    @GeneratedValue(strategy = GenerationType.IDENTITY) // ID autogenerado
     private Long id;
 
-    private String titulo;
-    private BigDecimal precio;
-    private LocalDate fechaLanzamiento;
+    private String titulo; // Título del videojuego
+    private BigDecimal precio; // Precio del videojuego
+    private LocalDate fechaLanzamiento; // Fecha de lanzamiento
 
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "estudio_id")
-    private Estudio estudio;
+    @ManyToOne(fetch = FetchType.LAZY) // Muchos videojuegos pueden pertenecer a un estudio
+    @JoinColumn(name = "estudio_id") // Clave foránea en PostgreSQL
+    private Estudio estudio; // Estudio desarrollador
 }
+

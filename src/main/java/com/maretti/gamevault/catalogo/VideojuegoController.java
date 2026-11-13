@@ -3,48 +3,74 @@ package com.maretti.gamevault.catalogo;
 
 import com.maretti.gamevault.catalogo.dto.VideojuegoCreateDTO;
 import com.maretti.gamevault.catalogo.dto.VideojuegoResponseDTO;
+import com.maretti.gamevault.catalogo.dto.VideojuegoFiltroDTO;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 
-import jakarta.validation.Valid;
+import org.springdoc.core.annotations.ParameterObject; // Parámetros en Swagger
+
+import jakarta.validation.Valid; // Valida los DTOs de entrada
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 
-@RestController
-@RequestMapping("/api/v1/videojuegos")
+@RestController // Controlador REST
+@RequestMapping("/api/v1/videojuegos") // Ruta principal
 public class VideojuegoController {
 
     private final VideojuegoService videojuegoService;
 
+    // Inyecta el servicio.
     public VideojuegoController(VideojuegoService videojuegoService) {
         this.videojuegoService = videojuegoService;
     }
 
-    @Operation(summary = "Listar todos los videojuegos")
+    // Lista videojuegos con filtros y paginación.
+    @Operation(summary = "Listar videojuegos, con filtros opcionales y paginación")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Lista de videojuegos")
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Página de videojuegos que cumplen los filtros indicados (puede estar vacía)"
+            )
     })
     @GetMapping
-    public ResponseEntity<List<VideojuegoResponseDTO>> getAll() {
-        return ResponseEntity.ok(videojuegoService.findAll());
+    public ResponseEntity<Page<VideojuegoResponseDTO>> getAll(
+            @ParameterObject @ModelAttribute VideojuegoFiltroDTO filtro,
+            @ParameterObject @PageableDefault(size = 5) Pageable pageable
+    ) {
+        Page<VideojuegoResponseDTO> pagina =
+                videojuegoService.findAllPaginated(filtro, pageable);
+
+        return ResponseEntity.ok(pagina); // HTTP 200
     }
+
+    // Busca un videojuego por su ID.
+
 
     @Operation(summary = "Obtener un videojuego por su id")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Videojuego encontrado"),
             @ApiResponse(responseCode = "404", description = "Videojuego no encontrado")
     })
-    @GetMapping("/{id}")
-    public ResponseEntity<VideojuegoResponseDTO> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(videojuegoService.findById(id));
+    @GetMapping("/{id}") // Busca un videojuego por su identificador
+    public ResponseEntity<VideojuegoResponseDTO> getById(
+            @PathVariable Long id // Identificador recibido desde la URL
+    ) {
+        return ResponseEntity.ok(videojuegoService.findById(id)); // Devuelve HTTP 200 y el videojuego
     }
 
+
+
+
+
+    // Crea un videojuego.
     @Operation(summary = "Crear un videojuego")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Videojuego creado"),
@@ -52,13 +78,14 @@ public class VideojuegoController {
     })
     @PostMapping
     public ResponseEntity<VideojuegoResponseDTO> create(
-            @Valid @RequestBody VideojuegoCreateDTO dto) {
-
+            @Valid @RequestBody VideojuegoCreateDTO dto
+    ) {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(videojuegoService.create(dto));
     }
 
+    // Actualiza un videojuego.
     @Operation(summary = "Actualizar un videojuego")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Videojuego actualizado"),
@@ -67,19 +94,22 @@ public class VideojuegoController {
     @PutMapping("/{id}")
     public ResponseEntity<VideojuegoResponseDTO> update(
             @PathVariable Long id,
-            @Valid @RequestBody VideojuegoCreateDTO dto) {
-
+            @Valid @RequestBody VideojuegoCreateDTO dto
+    ) {
         return ResponseEntity.ok(videojuegoService.update(id, dto));
     }
 
+    // Elimina un videojuego.
     @Operation(summary = "Eliminar un videojuego")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Videojuego eliminado"),
             @ApiResponse(responseCode = "404", description = "Videojuego no encontrado")
     })
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(
+            @PathVariable Long id
+    ) {
         videojuegoService.delete(id);
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.noContent().build(); // HTTP 204
     }
 }

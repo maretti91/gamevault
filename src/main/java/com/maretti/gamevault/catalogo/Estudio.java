@@ -1,25 +1,27 @@
+
 package com.maretti.gamevault.catalogo;
 
-
-import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
+import jakarta.persistence.*; // Anotaciones JPA
+import lombok.Getter;        // Genera los getters
+import lombok.Setter;        // Genera los setters
 import java.util.ArrayList;
 import java.util.List;
 
-@Entity
-@Table(name = "estudio")
+@Entity // Entidad gestionada por JPA
+@Table(name = "estudio") // Tabla de PostgreSQL
 @Getter
 @Setter
 public class Estudio {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id // Clave primaria
+    @GeneratedValue(strategy = GenerationType.IDENTITY) // ID autogenerado
     private Long id;
 
-    private String nombre;
-    private String pais;
+    private String nombre; // Nombre del estudio
+    private String pais;   // País del estudio
 
-    @OneToMany(mappedBy = "estudio", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Videojuego> videojuegos = new ArrayList<>();
+    @OneToMany(mappedBy = "estudio", cascade = CascadeType.ALL, orphanRemoval = true) // Elimina también los videojuegos asociados
+    private List<Videojuego> videojuegos = new ArrayList<>(); // Videojuegos del estudio
+
+
 }

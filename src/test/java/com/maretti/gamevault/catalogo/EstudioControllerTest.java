@@ -1,4 +1,5 @@
 
+
 package com.maretti.gamevault.catalogo;
 
 import com.maretti.gamevault.catalogo.dto.EstudioResponseDTO;
@@ -18,24 +19,21 @@ import java.util.List;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+// Prueba únicamente la capa web del controlador de estudios.
 @WebMvcTest(EstudioController.class)
 @AutoConfigureMockMvc(addFilters = false)
 class EstudioControllerTest {
 
     @Autowired
-    private MockMvc mockMvc;
+    private MockMvc mockMvc; // Simula peticiones HTTP
 
     @MockitoBean
-    private EstudioService estudioService;
+    private EstudioService estudioService; // Servicio simulado con Mockito
 
-    // TEST 1: GET - Obtener todos los estudios (200)
+    // TEST 1: GET /api/v1/estudios → HTTP 200
     @Test
     void getAll_DebeDevolverListaDeEstudios() throws Exception {
 
@@ -53,7 +51,7 @@ class EstudioControllerTest {
                 .andExpect(jsonPath("$[0].pais").value("Estados Unidos"));
     }
 
-    // TEST 2: GET - Estudio inexistente (404)
+    // TEST 2: GET de un estudio inexistente → HTTP 404
     @Test
     void getById_DebeDevolver404_CuandoNoExiste() throws Exception {
 
@@ -67,7 +65,7 @@ class EstudioControllerTest {
                 .andExpect(status().isNotFound());
     }
 
-    // TEST 3: POST - Crear estudio (201)
+    // TEST 3: POST /api/v1/estudios → HTTP 201
     @Test
     void create_DebeDevolver201() throws Exception {
 
@@ -92,7 +90,7 @@ class EstudioControllerTest {
                 .andExpect(status().isCreated());
     }
 
-    // TEST 4: PUT - Actualizar estudio (200)
+    // TEST 4: PUT /api/v1/estudios/1 → HTTP 200
     @Test
     void update_DebeDevolver200() throws Exception {
 
@@ -118,7 +116,7 @@ class EstudioControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // TEST 5: DELETE - Eliminar estudio (204)
+    // TEST 5: DELETE /api/v1/estudios/1 → HTTP 204
     @Test
     void delete_DebeDevolver204() throws Exception {
 
@@ -126,3 +124,4 @@ class EstudioControllerTest {
                 .andExpect(status().isNoContent());
     }
 }
+

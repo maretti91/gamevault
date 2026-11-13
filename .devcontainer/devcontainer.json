@@ -1,22 +1,25 @@
+
 {
-  "name": "GameVault Dev Container",
-  "dockerComposeFile": "docker-compose.yml",
-  "service": "app",
-  "workspaceFolder": "/workspace",
-  "forwardPorts": [8080, 5432],
+  "name": "GameVault Dev Container",    // Nombre del entorno
+  "dockerComposeFile": "docker-compose.yml",    // Configuración Docker
+  "service": "app",     // Contenedor principal
+  "workspaceFolder": "/workspace", // Carpeta de trabajo
+  "forwardPorts": [8080, 5432], // Puertos de la API y PostgreSQL
+
   "features": {
     "ghcr.io/devcontainers/features/java:1": {
-      "version": "21",
-      "installMaven": "true"
+      "version": "21", // Versión de Java
+      "installMaven": "true" // Instala Maven
     },
-    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {},
-    "ghcr.io/devcontainers/features/python:1": {}
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}, // Acceso a Docker
+    "ghcr.io/devcontainers/features/python:1": {} // Instala Python
   },
+
   "customizations": {
     "vscode": {
       "extensions": [
-        "vscjava.vscode-java-pack",
-        "vmware.vscode-boot-dev-pack"
+        "vscjava.vscode-java-pack", // Herramientas Java
+        "vmware.vscode-boot-dev-pack" // Herramientas Spring Boot
       ]
     }
   }

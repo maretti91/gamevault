@@ -1,8 +1,9 @@
+
 package com.maretti.gamevault.catalogo.dto;
 
 public record EstudioResponseDTO(
-    Long id,
-    String nombre,
-    String pais
+        Long id,       // Identificador del estudio
+        String nombre, // Nombre del estudio
+        String pais    // País del estudio
 ) {
 }

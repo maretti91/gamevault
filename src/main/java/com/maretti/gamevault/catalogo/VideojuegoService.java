@@ -1,28 +1,36 @@
 
+
 package com.maretti.gamevault.catalogo;
 
 import com.maretti.gamevault.catalogo.dto.VideojuegoCreateDTO;
 import com.maretti.gamevault.catalogo.dto.VideojuegoResponseDTO;
+import com.maretti.gamevault.catalogo.dto.VideojuegoFiltroDTO;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 
-@Service
+@Service // Servicio que contiene la lógica de negocio
 public class VideojuegoService {
 
     private final VideojuegoRepository videojuegoRepository;
     private final EstudioRepository estudioRepository;
 
-    public VideojuegoService(VideojuegoRepository videojuegoRepository,
-                             EstudioRepository estudioRepository) {
+    // Inyecta los repositorios.
+    public VideojuegoService(
+            VideojuegoRepository videojuegoRepository,
+            EstudioRepository estudioRepository
+    ) {
         this.videojuegoRepository = videojuegoRepository;
         this.estudioRepository = estudioRepository;
     }
 
+    // Busca un videojuego por su ID.
     @Transactional(readOnly = true)
     public VideojuegoResponseDTO findById(Long id) {
         return videojuegoRepository.findById(id)
@@ -31,14 +39,7 @@ public class VideojuegoService {
                         HttpStatus.NOT_FOUND, "Videojuego no encontrado"));
     }
 
-    @Transactional(readOnly = true)
-    public List<VideojuegoResponseDTO> findAll() {
-        return videojuegoRepository.findAll()
-                .stream()
-                .map(this::mapToDTO)
-                .toList();
-    }
-
+    // Crea un videojuego.
     @Transactional
     public VideojuegoResponseDTO create(VideojuegoCreateDTO dto) {
 
@@ -58,6 +59,7 @@ public class VideojuegoService {
         return mapToDTO(guardado);
     }
 
+    // Actualiza un videojuego existente.
     @Transactional
     public VideojuegoResponseDTO update(Long id, VideojuegoCreateDTO dto) {
 
@@ -79,6 +81,7 @@ public class VideojuegoService {
         return mapToDTO(guardado);
     }
 
+    // Elimina un videojuego.
     @Transactional
     public void delete(Long id) {
 
@@ -89,6 +92,7 @@ public class VideojuegoService {
         videojuegoRepository.delete(videojuego);
     }
 
+    // Convierte una entidad Videojuego en su DTO de respuesta.
     private VideojuegoResponseDTO mapToDTO(Videojuego v) {
         return new VideojuegoResponseDTO(
                 v.getId(),
@@ -97,5 +101,27 @@ public class VideojuegoService {
                 v.getFechaLanzamiento(),
                 v.getEstudio().getNombre()
         );
+    }
+
+    // Busca videojuegos aplicando filtros y paginación.
+    @Transactional(readOnly = true)
+    public Page<VideojuegoResponseDTO> findAllPaginated(
+            VideojuegoFiltroDTO filtro,
+            Pageable pageable
+    ) {
+
+        // Combina los cuatro filtros con AND.
+        Specification<Videojuego> specification =
+                VideojuegoSpecifications.tituloContiene(filtro.titulo())
+                        .and(VideojuegoSpecifications.precioMayorOIgualA(filtro.precioMin()))
+                        .and(VideojuegoSpecifications.precioMenorOIgualA(filtro.precioMax()))
+                        .and(VideojuegoSpecifications.perteneceAlEstudio(filtro.estudioId()));
+
+        // Ejecuta la consulta filtrada y paginada.
+        Page<Videojuego> pagina =
+                videojuegoRepository.findAll(specification, pageable);
+
+        // Convierte los resultados a DTO conservando la paginación.
+        return pagina.map(this::mapToDTO);
     }
 }
