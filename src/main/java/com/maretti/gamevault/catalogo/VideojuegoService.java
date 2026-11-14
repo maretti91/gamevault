@@ -15,6 +15,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 
+import java.util.List;
+
 @Service // Servicio que contiene la lógica de negocio
 public class VideojuegoService {
 
@@ -124,4 +126,26 @@ public class VideojuegoService {
         // Convierte los resultados a DTO conservando la paginación.
         return pagina.map(this::mapToDTO);
     }
+
+
+    // Busca videojuegos por el nombre exacto de su estudio.
+    @Transactional(readOnly = true)
+    public List<VideojuegoResponseDTO> buscarPorEstudio(String nombreEstudio) {
+
+        return videojuegoRepository.buscarPorNombreDeEstudio(nombreEstudio)
+                .stream()              // Recorre los videojuegos encontrados
+                .map(this::mapToDTO)    // Convierte cada entidad en un DTO
+                .toList();             // Devuelve la lista de resultados
+    }
+
+
+
+    // Aplica un descuento del 10 % a todos los videojuegos de un estudio.
+    @Transactional // Permite modificar los datos dentro de una transacción
+    public int aplicarDescuento(Long estudioId) {
+
+        // Ejecuta el UPDATE y devuelve la cantidad de videojuegos modificados.
+        return videojuegoRepository.aplicarDescuento(estudioId);
+    }
+
 }

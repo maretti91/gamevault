@@ -21,6 +21,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 
+import java.util.List;
+import java.util.Map;
+
 @RestController // Controlador REST
 @RequestMapping("/api/v1/videojuegos") // Ruta principal
 public class VideojuegoController {
@@ -112,4 +115,44 @@ public class VideojuegoController {
         videojuegoService.delete(id);
         return ResponseEntity.noContent().build(); // HTTP 204
     }
+
+
+
+    // GET: busca videojuegos por el nombre exacto de su estudio.
+    @Operation(summary = "Listar los videojuegos publicados por un estudio, buscando por su nombre exacto")
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Videojuegos del estudio indicado (vacía si no tiene ninguno, o si el nombre no existe)"
+            )
+    })
+    @GetMapping("/por-nombre-de-estudio/{nombre}") // Ruta de búsqueda
+    public ResponseEntity<List<VideojuegoResponseDTO>> getPorEstudio(
+            @PathVariable String nombre // Nombre recibido desde la URL
+    ) {
+        return ResponseEntity.ok(videojuegoService.buscarPorEstudio(nombre)); // HTTP 200
+    }
+
+
+
+    // POST: aplica un descuento del 10 % a los videojuegos de un estudio.
+    @Operation(summary = "Aplicar un descuento del 10% a todos los videojuegos de un estudio")
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Descuento aplicado; el cuerpo indica cuántos videojuegos se han visto afectados"
+            )
+    })
+    @PostMapping("/descuento/{estudioId}") // Ruta del descuento
+    public ResponseEntity<Map<String, Integer>> aplicarDescuento(
+            @PathVariable Long estudioId // Identificador del estudio
+    ) {
+
+        int actualizados = videojuegoService.aplicarDescuento(estudioId); // Ejecuta el descuento
+
+        return ResponseEntity.ok(
+                Map.of("videojuegosActualizados", actualizados) // Devuelve HTTP 200 y la cantidad
+        );
+    }
+
 }

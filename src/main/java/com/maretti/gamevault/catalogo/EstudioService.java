@@ -3,6 +3,8 @@
 package com.maretti.gamevault.catalogo;
 
 import com.maretti.gamevault.catalogo.dto.EstudioCreateDTO;
+import com.maretti.gamevault.catalogo.dto.EstudioRankingConPosicionDTO;
+import com.maretti.gamevault.catalogo.dto.EstudioRankingDTO;
 import com.maretti.gamevault.catalogo.dto.EstudioResponseDTO;
 
 import org.springframework.http.HttpStatus;
@@ -114,5 +116,35 @@ public class EstudioService {
                 e.getPais()
         );
     }
+
+
+    // Obtiene los estudios ordenados por número de videojuegos.
+    @Transactional(readOnly = true)
+    public List<EstudioRankingDTO> obtenerRanking() {
+
+        return estudioRepository.rankingPorNumeroDeVideojuegos()
+                .stream() // Recorre los estudios obtenidos
+                .map(e -> new EstudioRankingDTO(
+                        e.getNombre(),             // Nombre del estudio
+                        e.getVideojuegos().size()   // Cantidad de videojuegos
+                ))
+                .toList(); // Devuelve el ranking como una lista
+    }
+
+
+    // Obtiene el ranking de estudios con su posición numérica.
+    @Transactional(readOnly = true)
+    public List<EstudioRankingConPosicionDTO> obtenerRankingConPosicion() {
+
+        return estudioRepository.rankingConPosicion()
+                .stream() // Recorre las filas devueltas por PostgreSQL
+                .map(fila -> new EstudioRankingConPosicionDTO(
+                        (String) fila[0],                    // Nombre del estudio
+                        ((Number) fila[1]).intValue(),      // Número de videojuegos
+                        ((Number) fila[2]).intValue()       // Posición en el ranking
+                ))
+                .toList(); // Devuelve la lista de DTOs
+    }
+
 }
 

@@ -2,9 +2,7 @@
 
 package com.maretti.gamevault.catalogo;
 
-import com.maretti.gamevault.catalogo.dto.EstudioCreateDTO;
-import com.maretti.gamevault.catalogo.dto.EstudioResponseDTO;
-import com.maretti.gamevault.catalogo.dto.AjustePrecioDTO; // DTO para ajustar precios
+import com.maretti.gamevault.catalogo.dto.*;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -101,5 +99,38 @@ public class EstudioController {
         estudioService.ajustarPrecio(id, dto.porcentaje()); // Ejecuta el ajuste
         return ResponseEntity.noContent().build(); // HTTP 204
     }
+
+
+    // GET: devuelve el ranking de estudios por número de videojuegos
+    @Operation(summary = "Ranking de estudios por número de videojuegos publicados")
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Ranking completo, ordenado de más a menos videojuegos"
+            )
+    })
+    @GetMapping("/ranking") // Ruta: GET /api/v1/estudios/ranking
+    public ResponseEntity<List<EstudioRankingDTO>> getRanking() {
+
+        return ResponseEntity.ok(estudioService.obtenerRanking()); // Devuelve HTTP 200
+    }
+
+
+
+    // GET: devuelve el ranking de estudios con su posición numérica.
+    @Operation(summary = "Ranking de estudios con su posición numérica")
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Ranking completo, con la posición de cada estudio ya calculada"
+            )
+    })
+    @GetMapping("/ranking-con-posicion") // Ruta del nuevo endpoint
+    public ResponseEntity<List<EstudioRankingConPosicionDTO>> getRankingConPosicion() {
+
+        // Obtiene el ranking desde el Service y devuelve HTTP 200.
+        return ResponseEntity.ok(estudioService.obtenerRankingConPosicion());
+    }
+
 }
 
