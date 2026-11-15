@@ -1,5 +1,4 @@
 
-
 package com.maretti.gamevault.catalogo;
 
 import com.maretti.gamevault.catalogo.dto.VideojuegoResponseDTO;
@@ -16,6 +15,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map; // NUEVO: permite utilizar Map.of()
 
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -37,7 +37,8 @@ class VideojuegoControllerTest {
 
         var dto = new VideojuegoResponseDTO(
                 1L, "Hades", new BigDecimal("24.99"),
-                LocalDate.of(2020, 9, 17), "Supergiant Games"
+                LocalDate.of(2020, 9, 17), "Supergiant Games",
+                Map.of() // NUEVO: mapa vacío de plataformas
         );
 
         // Crea una página con un videojuego.
@@ -60,7 +61,8 @@ class VideojuegoControllerTest {
 
         var dto = new VideojuegoResponseDTO(
                 1L, "Hades", new BigDecimal("24.99"),
-                LocalDate.of(2020, 9, 17), "Supergiant Games"
+                LocalDate.of(2020, 9, 17), "Supergiant Games",
+                Map.of() // NUEVO: mapa vacío de plataformas
         );
 
         when(videojuegoService.findById(1L)).thenReturn(dto);
@@ -76,7 +78,8 @@ class VideojuegoControllerTest {
 
         var dto = new VideojuegoResponseDTO(
                 1L, "Hades", new BigDecimal("24.99"),
-                LocalDate.of(2020, 9, 17), "Supergiant Games"
+                LocalDate.of(2020, 9, 17), "Supergiant Games",
+                Map.of() // NUEVO: mapa vacío de plataformas
         );
 
         when(videojuegoService.create(any())).thenReturn(dto);
@@ -102,7 +105,8 @@ class VideojuegoControllerTest {
 
         var dto = new VideojuegoResponseDTO(
                 1L, "Hades", new BigDecimal("24.99"),
-                LocalDate.of(2020, 9, 17), "Supergiant Games"
+                LocalDate.of(2020, 9, 17), "Supergiant Games",
+                Map.of() // NUEVO: mapa vacío de plataformas
         );
 
         when(videojuegoService.update(eq(1L), any()))
@@ -131,4 +135,3 @@ class VideojuegoControllerTest {
                 .andExpect(status().isNoContent());
     }
 }
-

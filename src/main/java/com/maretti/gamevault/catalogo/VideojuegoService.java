@@ -1,5 +1,4 @@
 
-
 package com.maretti.gamevault.catalogo;
 
 import com.maretti.gamevault.catalogo.dto.VideojuegoCreateDTO;
@@ -55,6 +54,7 @@ public class VideojuegoService {
         videojuego.setPrecio(dto.precio());
         videojuego.setFechaLanzamiento(dto.fechaLanzamiento());
         videojuego.setEstudio(estudio);
+        videojuego.setDetallesPlataforma(dto.detallesPlataforma()); // NUEVO: guarda el JSON de las plataformas
 
         Videojuego guardado = videojuegoRepository.save(videojuego);
 
@@ -77,6 +77,7 @@ public class VideojuegoService {
         videojuego.setPrecio(dto.precio());
         videojuego.setFechaLanzamiento(dto.fechaLanzamiento());
         videojuego.setEstudio(estudio);
+        videojuego.setDetallesPlataforma(dto.detallesPlataforma()); // NUEVO: reemplaza el JSON anterior
 
         Videojuego guardado = videojuegoRepository.save(videojuego);
 
@@ -101,7 +102,8 @@ public class VideojuegoService {
                 v.getTitulo(),
                 v.getPrecio(),
                 v.getFechaLanzamiento(),
-                v.getEstudio().getNombre()
+                v.getEstudio().getNombre(),
+                v.getDetallesPlataforma() // NUEVO: incluye las plataformas en la respuesta
         );
     }
 
@@ -112,12 +114,16 @@ public class VideojuegoService {
             Pageable pageable
     ) {
 
-        // Combina los cuatro filtros con AND.
+
+// Combina los seis filtros con AND.
         Specification<Videojuego> specification =
                 VideojuegoSpecifications.tituloContiene(filtro.titulo())
                         .and(VideojuegoSpecifications.precioMayorOIgualA(filtro.precioMin()))
                         .and(VideojuegoSpecifications.precioMenorOIgualA(filtro.precioMax()))
-                        .and(VideojuegoSpecifications.perteneceAlEstudio(filtro.estudioId()));
+                        .and(VideojuegoSpecifications.perteneceAlEstudio(filtro.estudioId()))
+                        .and(VideojuegoSpecifications.disponibleEnPlataforma(filtro.plataforma()))
+                        .and(VideojuegoSpecifications.conIdAppSwitch(filtro.idAppSwitch())); // NUEVO: filtro por idApp de Switch
+
 
         // Ejecuta la consulta filtrada y paginada.
         Page<Videojuego> pagina =
@@ -126,7 +132,6 @@ public class VideojuegoService {
         // Convierte los resultados a DTO conservando la paginación.
         return pagina.map(this::mapToDTO);
     }
-
 
     // Busca videojuegos por el nombre exacto de su estudio.
     @Transactional(readOnly = true)
@@ -138,14 +143,35 @@ public class VideojuegoService {
                 .toList();             // Devuelve la lista de resultados
     }
 
-
-
     // Aplica un descuento del 10 % a todos los videojuegos de un estudio.
     @Transactional // Permite modificar los datos dentro de una transacción
     public int aplicarDescuento(Long estudioId) {
 
         // Ejecuta el UPDATE y devuelve la cantidad de videojuegos modificados.
         return videojuegoRepository.aplicarDescuento(estudioId);
+    }
+
+
+
+    // Busca videojuegos por plataforma mediante una consulta SQL nativa
+    @Transactional(readOnly = true)
+    public List<VideojuegoResponseDTO> buscarPorPlataformaNativo(String plataforma) {
+
+        return videojuegoRepository.buscarPorPlataformaNativo(plataforma)
+                .stream()           // Recorre los videojuegos encontrados
+                .map(this::mapToDTO) // Convierte cada entidad en un DTO
+                .toList();          // Devuelve la lista de resultados
+    }
+
+
+    // Busca videojuegos por el idApp de Switch mediante SQL nativo
+    @Transactional(readOnly = true)
+    public List<VideojuegoResponseDTO> buscarPorIdAppSwitchNativo(String idApp) {
+
+        return videojuegoRepository.buscarPorIdAppSwitchNativo(idApp)
+                .stream()           // Recorre los videojuegos encontrados
+                .map(this::mapToDTO) // Convierte cada entidad en su DTO de respuesta
+                .toList();          // Devuelve la lista de resultados
     }
 
 }

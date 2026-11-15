@@ -31,5 +31,23 @@ public interface VideojuegoRepository extends
             @Param("estudioId") Long estudioId // ID del estudio afectado
     );
 
+
+    // Busca videojuegos que contienen una plataforma en su columna JSONB
+    @Query(
+            value = "SELECT * FROM videojuego WHERE jsonb_exists(detalles_plataforma, :plataforma)",
+            nativeQuery = true // Ejecuta SQL nativo de PostgreSQL
+    )
+    List<Videojuego> buscarPorPlataformaNativo(@Param("plataforma") String plataforma);
+
+
+
+
+    // Busca videojuegos por el identificador de aplicación de Nintendo Switch
+    @Query(
+            value = "SELECT * FROM videojuego WHERE detalles_plataforma -> 'switch' ->> 'idApp' = :idApp",
+            nativeQuery = true // Ejecuta SQL nativo de PostgreSQL
+    )
+    List<Videojuego> buscarPorIdAppSwitchNativo(@Param("idApp") String idApp);
+
 }
 

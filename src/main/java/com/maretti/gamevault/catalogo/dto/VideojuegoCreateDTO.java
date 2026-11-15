@@ -1,8 +1,10 @@
 
+
 package com.maretti.gamevault.catalogo.dto;
 
 import java.math.BigDecimal; // Permite trabajar con precios decimales
 import java.time.LocalDate;  // Representa fechas sin hora
+import java.util.Map;        // Permite almacenar claves y valores
 
 // Anotaciones para validar los datos recibidos
 import jakarta.validation.constraints.NotBlank;
@@ -29,7 +31,10 @@ public record VideojuegoCreateDTO(
 
         @NotNull(message = "El identificador del estudio es obligatorio") // ID requerido
         @Positive(message = "El identificador del estudio debe ser mayor que cero") // ID positivo
-        Long estudioId
+        Long estudioId,
+
+        Map<String, Object> detallesPlataforma // Información de las plataformas, campo opcional
 
 ) {
 }
+

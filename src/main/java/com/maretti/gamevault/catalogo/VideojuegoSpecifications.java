@@ -71,4 +71,48 @@ public final class VideojuegoSpecifications {
                         estudioId
                 );
     }
+
+
+    // Filtra videojuegos que contienen una plataforma en su JSONB
+    public static Specification<Videojuego> disponibleEnPlataforma(String plataforma) {
+
+        // Si no se indica plataforma, no aplica ningún filtro
+        if (plataforma == null || plataforma.isBlank()) {
+            return Specification.unrestricted();
+        }
+
+        return (root, query, criteriaBuilder) ->
+                criteriaBuilder.isTrue(
+                        criteriaBuilder.function(
+                                "jsonb_exists", // Función nativa de PostgreSQL
+                                Boolean.class, // La función devuelve true o false
+                                root.get("detallesPlataforma"), // Campo JSONB de Videojuego
+                                criteriaBuilder.literal(plataforma.toLowerCase()) // Plataforma buscada
+                        )
+                );
+    }
+
+
+
+    // Filtra videojuegos cuyo idApp de Switch coincide con el indicado
+    public static Specification<Videojuego> conIdAppSwitch(String idApp) {
+
+        // Si no se proporciona un identificador, no aplica el filtro
+        if (idApp == null || idApp.isBlank()) {
+            return Specification.unrestricted();
+        }
+
+        return (root, query, criteriaBuilder) ->
+                criteriaBuilder.equal(
+                        criteriaBuilder.function(
+                                "jsonb_extract_path_text", // Extrae un valor del JSONB
+                                String.class, // Devuelve el valor como texto
+                                root.get("detallesPlataforma"), // Columna JSONB
+                                criteriaBuilder.literal("switch"), // Primera clave
+                                criteriaBuilder.literal("idApp") // Clave anidada
+                        ),
+                        idApp // Compara el valor extraído con el solicitado
+                );
+    }
+
 }

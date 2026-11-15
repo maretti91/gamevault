@@ -155,4 +155,35 @@ public class VideojuegoController {
         );
     }
 
+
+
+    // Filtra videojuegos por plataforma utilizando SQL nativo
+    @Operation(summary = "Filtrar videojuegos por plataforma, con SQL nativo (jsonb_exists)")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Videojuegos que tienen esa plataforma en detallesPlataforma")
+    })
+    @GetMapping("/por-plataforma-nativa")
+    public ResponseEntity<List<VideojuegoResponseDTO>> getPorPlataformaNativa(
+            @RequestParam String plataforma) {
+
+        return ResponseEntity.ok(
+                videojuegoService.buscarPorPlataformaNativo(plataforma)
+        ); // Devuelve los videojuegos encontrados
+    }
+
+
+    // Busca videojuegos por el idApp de Switch utilizando SQL nativo
+    @Operation(summary = "Filtrar videojuegos por idApp de Switch, con SQL nativo (ruta anidada)")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Videojuegos cuyo detallesPlataforma.switch.idApp coincide exactamente")
+    })
+    @GetMapping("/por-idapp-switch-nativo") // Endpoint para la búsqueda nativa
+    public ResponseEntity<List<VideojuegoResponseDTO>> getPorIdAppSwitchNativo(
+            @RequestParam String idApp) {
+
+        return ResponseEntity.ok(
+                videojuegoService.buscarPorIdAppSwitchNativo(idApp)
+        ); // Devuelve los videojuegos encontrados
+    }
+
 }

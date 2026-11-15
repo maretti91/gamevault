@@ -17,6 +17,7 @@ import java.time.LocalDateTime; // Fecha y hora del error
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.springframework.security.core.AuthenticationException; // Excepciones de autenticación
 
 @RestControllerAdvice // Gestiona las excepciones de todos los controllers
 public class GlobalExceptionHandler {
@@ -130,4 +131,25 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
     }
+
+
+    // Gestiona los errores de autenticación producidos durante el login
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ErrorResponse> handleAuthenticationException(
+            AuthenticationException ex,
+            HttpServletRequest request) {
+
+        // Crea un error con el formato habitual de GameVault
+        ErrorResponse response = new ErrorResponse(
+                LocalDateTime.now().toString(), // Fecha y hora del error
+                401, // Código HTTP
+                "No autenticado", // Tipo de error
+                "Usuario o contraseña incorrectos", // Mensaje personalizado
+                request.getRequestURI() // Ruta donde se produjo el error
+        );
+
+        // Devuelve HTTP 401 con el cuerpo JSON
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+    }
+
 }

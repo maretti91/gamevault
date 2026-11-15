@@ -3,6 +3,7 @@ spring:
   config:
     activate:
       on-profile: dev # Configuración exclusiva del perfil dev
+    import: "optional:application-dev-local.yml"
 
   datasource:
     url: jdbc:postgresql://postgres:5432/gamevault_db # Conexión a PostgreSQL
@@ -13,13 +14,17 @@ spring:
     hibernate:
       ddl-auto: update # Actualiza las tablas sin recrearlas
     show-sql: true # Muestra las consultas SQL en consola
-    defer-datasource-initialization: true # Ejecuta data.sql después de Hibernate
+    defer-datasource-initialization: true
 
   sql:
     init:
-      mode: always # Ejecuta data.sql en cada arranque
+      mode: never # Evita ejecutar data.sql en cada arranque
 
 springdoc:
   swagger-ui:
     path: /documentacion # Ruta de Swagger UI
     operations-sorter: method # Ordena las operaciones por método HTTP
+
+gamevault:
+  jwt:
+    expiration-minutes: 60 # Los tokens caducan después de 60 minutos
