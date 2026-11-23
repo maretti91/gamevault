@@ -28,3 +28,4 @@ springdoc:
 gamevault:
   jwt:
     expiration-minutes: 60 # Los tokens caducan después de 60 minutos
+

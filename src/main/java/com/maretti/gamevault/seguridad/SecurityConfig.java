@@ -84,54 +84,36 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
 
-                // Define los permisos de acceso (se evalúan en orden: gana la primera regla que encaje)
+                // Política cerrada por defecto: gana la primera regla que encaje
                 .authorizeHttpRequests(auth -> auth
 
-                        // Registro y login públicos
-                        .requestMatchers(
-                                HttpMethod.POST,
-                                "/api/v1/auth/register",
-                                "/api/v1/auth/login"
-                        ).permitAll()
+                        // Autenticación
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/auth/me").authenticated()
 
-                        // Consultas públicas de videojuegos
-                        .requestMatchers(
-                                HttpMethod.GET,
-                                "/api/v1/videojuegos/**"
-                        ).permitAll()
+                        // VideojuegoController
+                        .requestMatchers(HttpMethod.GET, "/api/v1/videojuegos/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/videojuegos/descuento/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/videojuegos").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/videojuegos/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/videojuegos/*").hasRole("ADMIN")
 
-                        // Consultas públicas de estudios
-                        .requestMatchers(
-                                HttpMethod.GET,
-                                "/api/v1/estudios/**"
-                        ).permitAll()
+                        // EstudioController
+                        .requestMatchers(HttpMethod.GET, "/api/v1/estudios/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/estudios/*/ajustar-precio").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/estudios").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/estudios/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/estudios/*").hasRole("ADMIN")
 
-                        // Escrituras (crear, modificar, borrar) solo para ADMIN
-                        .requestMatchers(
-                                HttpMethod.POST,
-                                "/api/v1/videojuegos/**",
-                                "/api/v1/estudios/**"
-                        ).hasRole("ADMIN")
-                        .requestMatchers(
-                                HttpMethod.PUT,
-                                "/api/v1/videojuegos/**",
-                                "/api/v1/estudios/**"
-                        ).hasRole("ADMIN")
-                        .requestMatchers(
-                                HttpMethod.DELETE,
-                                "/api/v1/videojuegos/**",
-                                "/api/v1/estudios/**"
-                        ).hasRole("ADMIN")
+                        // Monitorización: pública para healthchecks sin token (solo health, no /actuator/**)
+                        .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
 
-                        // Permite acceder a Swagger UI y su documentación
-                        .requestMatchers(
-                                "/v3/api-docs/**",
-                                "/swagger-ui/**",
-                                "/documentacion"
-                        ).permitAll()
+                        // Página de error interna de Spring Boot y documentación
+                        .requestMatchers("/error").permitAll()
+                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/documentacion").permitAll()
 
-                        // El resto de las rutas requiere autenticación
-                        .anyRequest().authenticated()
+                        // Cualquier ruta no listada se rechaza
+                        .anyRequest().denyAll()
                 )
 
                 // Respuestas con formato ErrorResponse: 401 (sin token o inválido) y 403 (sin permisos)

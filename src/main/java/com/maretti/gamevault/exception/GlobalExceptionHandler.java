@@ -1,4 +1,3 @@
-
 package com.maretti.gamevault.exception;
 
 import jakarta.servlet.http.HttpServletRequest; // Obtiene la ruta de la petición
@@ -7,17 +6,19 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.AuthenticationException; // Excepciones de autenticación
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.LocalDateTime; // Fecha y hora del error
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-import org.springframework.security.core.AuthenticationException; // Excepciones de autenticación
 
 @RestControllerAdvice // Gestiona las excepciones de todos los controllers
 public class GlobalExceptionHandler {
@@ -132,14 +133,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
     }
 
-
-    // Gestiona los errores de autenticación producidos durante el login
+    // HANDLER 6: Errores de autenticación producidos durante el login
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<ErrorResponse> handleAuthenticationException(
             AuthenticationException ex,
             HttpServletRequest request) {
 
-        // Crea un error con el formato habitual de GameVault
         ErrorResponse response = new ErrorResponse(
                 LocalDateTime.now().toString(), // Fecha y hora del error
                 401, // Código HTTP
@@ -148,8 +147,40 @@ public class GlobalExceptionHandler {
                 request.getRequestURI() // Ruta donde se produjo el error
         );
 
-        // Devuelve HTTP 401 con el cuerpo JSON
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
     }
 
+    // HANDLER 7: Ruta sin controller asociado (antes caía en el genérico como 500)
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNoResourceFoundException(
+            NoResourceFoundException ex,
+            HttpServletRequest request) {
+
+        ErrorResponse response = new ErrorResponse(
+                LocalDateTime.now().toString(),
+                404, // HTTP 404
+                "No encontrado",
+                "La ruta solicitada no existe",
+                request.getRequestURI()
+        );
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
+
+    // HANDLER 8: Parámetro con tipo incorrecto, p. ej. texto donde se espera un id numérico
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponse> handleMethodArgumentTypeMismatchException(
+            MethodArgumentTypeMismatchException ex,
+            HttpServletRequest request) {
+
+        ErrorResponse response = new ErrorResponse(
+                LocalDateTime.now().toString(),
+                400, // HTTP 400
+                "Parámetro inválido",
+                "El valor '" + ex.getValue() + "' no es válido para el parámetro '" + ex.getName() + "'",
+                request.getRequestURI()
+        );
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+    }
 }

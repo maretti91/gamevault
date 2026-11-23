@@ -64,6 +64,12 @@
 			<artifactId>spring-boot-starter-webmvc</artifactId>
 		</dependency>
 
+		<!-- Endpoints de monitorización (/actuator/health) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+
 		<!-- Conexión a PostgreSQL -->
 		<dependency>
 			<groupId>org.postgresql</groupId>

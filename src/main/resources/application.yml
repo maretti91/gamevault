@@ -1,4 +1,7 @@
-
 spring:
   application:
     name: gamevault # Nombre de la aplicación Spring Boot
+
+logging:
+  level:
+    org.springframework.security: DEBUG # Muestra en consola qué regla de seguridad decide cada petición

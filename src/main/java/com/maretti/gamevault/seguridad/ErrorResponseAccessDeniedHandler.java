@@ -30,13 +30,13 @@ public class ErrorResponseAccessDeniedHandler implements AccessDeniedHandler {
                 LocalDateTime.now().toString(),
                 HttpStatus.FORBIDDEN.value(),
                 "Acceso denegado",
-                "No tienes permisos para realizar esta operación",
+                "No autorizado",
                 request.getRequestURI()
         );
 
         response.setStatus(HttpStatus.FORBIDDEN.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        response.setCharacterEncoding("UTF-8");
+        response.setCharacterEncoding("UTF-8"); // Antes de escribir, para que las tildes salgan bien
         response.getWriter().write(jsonMapper.writeValueAsString(error));
     }
 }
