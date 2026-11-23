@@ -1,10 +1,11 @@
-
 services:
   app: # Contenedor donde trabajamos con Java
     image: mcr.microsoft.com/devcontainers/base:bookworm # Debian Bookworm
     volumes:
       - ..:/workspace:cached # Monta el proyecto en /workspace
     command: sleep infinity # Mantiene el contenedor activo
+    environment:
+      TESTCONTAINERS_HOST_OVERRIDE: host.docker.internal # Testcontainers accede a sus contenedores a través del host (Docker Desktop)
 
   postgres: # Servicio de base de datos
     image: postgres:18-alpine # PostgreSQL 18

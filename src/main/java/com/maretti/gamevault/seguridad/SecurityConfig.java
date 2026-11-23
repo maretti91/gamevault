@@ -27,6 +27,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtGra
 
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandler;
 
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
@@ -74,7 +75,8 @@ public class SecurityConfig {
     @Bean // Configura las rutas y la autenticación JWT
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            AuthenticationEntryPoint authenticationEntryPoint) throws Exception {
+            AuthenticationEntryPoint authenticationEntryPoint,
+            AccessDeniedHandler accessDeniedHandler) throws Exception {
 
         return http
                 // No utiliza sesiones HTTP para mantener la autenticación
@@ -82,7 +84,7 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
 
-                // Define los permisos de acceso
+                // Define los permisos de acceso (se evalúan en orden: gana la primera regla que encaje)
                 .authorizeHttpRequests(auth -> auth
 
                         // Registro y login públicos
@@ -104,10 +106,21 @@ public class SecurityConfig {
                                 "/api/v1/estudios/**"
                         ).permitAll()
 
-                        // Solo ADMIN puede crear videojuegos
+                        // Escrituras (crear, modificar, borrar) solo para ADMIN
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/api/v1/videojuegos"
+                                "/api/v1/videojuegos/**",
+                                "/api/v1/estudios/**"
+                        ).hasRole("ADMIN")
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/v1/videojuegos/**",
+                                "/api/v1/estudios/**"
+                        ).hasRole("ADMIN")
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/api/v1/videojuegos/**",
+                                "/api/v1/estudios/**"
                         ).hasRole("ADMIN")
 
                         // Permite acceder a Swagger UI y su documentación
@@ -121,9 +134,10 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 )
 
-                // Mantiene la respuesta personalizada para los errores 401
+                // Respuestas con formato ErrorResponse: 401 (sin token o inválido) y 403 (sin permisos)
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(authenticationEntryPoint)
+                        .accessDeniedHandler(accessDeniedHandler)
                 )
 
                 .csrf(AbstractHttpConfigurer::disable) // Desactiva CSRF en esta práctica

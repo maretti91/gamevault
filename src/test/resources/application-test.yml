@@ -1,0 +1,17 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: create # Crea el esquema desde cero en cada ejecución
+  sql:
+    init:
+      mode: never # No carga data.sql: cada test crea sus propios datos
+
+# Valores ficticios solo para tests (la app no arranca sin ellos)
+gamevault:
+  admin:
+    password: admintest123
+  jwt:
+    secret: un-secreto-de-test-de-al-menos-32-caracteres-largo # HS256 exige mínimo 32 bytes
+    expiration-minutes: 60
+
+# Sin spring.datasource: lo configura @ServiceConnection con el contenedor
