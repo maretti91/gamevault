@@ -18,6 +18,7 @@ public class UsuariosSeed implements ApplicationRunner {
     @Value("${gamevault.admin.password}") // Lee la contraseña del archivo local
     private String adminPassword;
 
+    // Se ejecuta al arrancar la aplicación y crea los datos iniciales si todavía no existen.
     @Override
     public void run(ApplicationArguments args) {
 
@@ -30,6 +31,17 @@ public class UsuariosSeed implements ApplicationRunner {
             a.setRol(RolUsuario.ADMIN); // Asigna el rol ADMIN
 
             usuarioRepository.save(a); // Persiste el administrador en PostgreSQL
+        }
+
+        // EJ11 · Crea el moderador únicamente si todavía no existe
+        if (usuarioRepository.findByUsername("moderador").isEmpty()) {
+
+            Usuario m = new Usuario(); // Crea el usuario moderador
+            m.setUsername("moderador"); // Establece su nombre
+            m.setPassword(passwordEncoder.encode("mod12345")); // Guarda el hash BCrypt (nunca en texto plano)
+            m.setRol(RolUsuario.MODERADOR); // Asigna el rol MODERADOR
+
+            usuarioRepository.save(m); // Persiste el moderador en PostgreSQL
         }
     }
 }

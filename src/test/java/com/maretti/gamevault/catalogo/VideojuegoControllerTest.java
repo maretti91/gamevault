@@ -5,6 +5,7 @@ import com.maretti.gamevault.catalogo.dto.VideojuegoResponseDTO;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -15,7 +16,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Map; // NUEVO: permite utilizar Map.of()
+import java.util.Map; // Permite crear el mapa de plataformas con Map.of()
 
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -23,6 +24,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(VideojuegoController.class) // Prueba la capa web
+@AutoConfigureMockMvc(addFilters = false) // Desactiva los filtros de Spring Security en este test
 class VideojuegoControllerTest {
 
     @Autowired
@@ -38,7 +40,7 @@ class VideojuegoControllerTest {
         var dto = new VideojuegoResponseDTO(
                 1L, "Hades", new BigDecimal("24.99"),
                 LocalDate.of(2020, 9, 17), "Supergiant Games",
-                Map.of() // NUEVO: mapa vacío de plataformas
+                Map.of() // Mapa vacío de plataformas
         );
 
         // Crea una página con un videojuego.
@@ -62,7 +64,7 @@ class VideojuegoControllerTest {
         var dto = new VideojuegoResponseDTO(
                 1L, "Hades", new BigDecimal("24.99"),
                 LocalDate.of(2020, 9, 17), "Supergiant Games",
-                Map.of() // NUEVO: mapa vacío de plataformas
+                Map.of() // Mapa vacío de plataformas
         );
 
         when(videojuegoService.findById(1L)).thenReturn(dto);
@@ -79,7 +81,7 @@ class VideojuegoControllerTest {
         var dto = new VideojuegoResponseDTO(
                 1L, "Hades", new BigDecimal("24.99"),
                 LocalDate.of(2020, 9, 17), "Supergiant Games",
-                Map.of() // NUEVO: mapa vacío de plataformas
+                Map.of() // Mapa vacío de plataformas
         );
 
         when(videojuegoService.create(any())).thenReturn(dto);
@@ -106,7 +108,7 @@ class VideojuegoControllerTest {
         var dto = new VideojuegoResponseDTO(
                 1L, "Hades", new BigDecimal("24.99"),
                 LocalDate.of(2020, 9, 17), "Supergiant Games",
-                Map.of() // NUEVO: mapa vacío de plataformas
+                Map.of() // Mapa vacío de plataformas
         );
 
         when(videojuegoService.update(eq(1L), any()))
@@ -134,4 +136,27 @@ class VideojuegoControllerTest {
         mockMvc.perform(delete("/api/v1/videojuegos/1"))
                 .andExpect(status().isNoContent());
     }
+
+    // EJ1 · GET /baratos?max=10 debe responder 200 con la lista de videojuegos baratos.
+    @Test
+    void getBaratos_DebeDevolverVideojuegosBaratos() throws Exception {
+
+        // Videojuego de ejemplo que devolverá el servicio simulado.
+        var dto = new VideojuegoResponseDTO(
+                1L, "Undertale", new BigDecimal("9.99"),
+                LocalDate.of(2015, 9, 15), "Toby Fox",
+                Map.of()
+        );
+
+        // El servicio simulado devuelve ese videojuego cuando el máximo es 10.
+        when(videojuegoService.buscarBaratos(new BigDecimal("10")))
+                .thenReturn(List.of(dto));
+
+        // Llama al endpoint y comprueba estado 200, título y tamaño de la lista.
+        mockMvc.perform(get("/api/v1/videojuegos/baratos?max=10"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].titulo").value("Undertale"))
+                .andExpect(jsonPath("$.length()").value(1));
+    }
+
 }

@@ -9,9 +9,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -27,6 +27,7 @@ public class AuthController {
     private final AuthenticationManager authenticationManager; // Valida las credenciales
     private final JwtService jwtService; // Genera los tokens JWT
 
+    // POST: registra un usuario nuevo con la contraseña cifrada (409 si el nombre ya existe).
     @Operation(summary = "Registrar un nuevo usuario") // Documentación Swagger
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Usuario creado correctamente"),
@@ -103,6 +104,38 @@ public class AuthController {
         return ResponseEntity.ok(
                 new AuthMeResponse(authentication.getName(), roles)
         );
+    }
+
+    // EJ13 · Cambia la contraseña del usuario que ha enviado el token.
+    @Operation(summary = "Cambiar la contraseña del usuario autenticado")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Contraseña cambiada correctamente"),
+            @ApiResponse(responseCode = "400", description = "Contraseña actual incorrecta o contraseña nueva no válida"),
+            @ApiResponse(responseCode = "401", description = "No autenticado (token ausente o inválido)")
+    })
+    @PostMapping("/cambiar-password") // POST /api/v1/auth/cambiar-password
+    public ResponseEntity<Void> cambiarPassword(@Valid @RequestBody CambiarPasswordRequestDTO dto) {
+
+        // 1. Quién llama: el nombre de usuario sale del token.
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+
+        // 2. Su usuario en la base de datos.
+        Usuario usuario = usuarioRepository.findByUsername(username)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Usuario no encontrado"));
+
+        // 3. Comprueba la contraseña actual con matches (la guardada está cifrada, no vale equals).
+        if (!passwordEncoder.matches(dto.passwordActual(), usuario.getPassword())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "La contraseña actual no es correcta");
+        }
+
+        // 4. Guarda la nueva contraseña cifrada con BCrypt.
+        usuario.setPassword(passwordEncoder.encode(dto.passwordNueva()));
+        usuarioRepository.save(usuario);
+
+        // 5. Responde 204 sin cuerpo.
+        return ResponseEntity.noContent().build();
     }
 
 }

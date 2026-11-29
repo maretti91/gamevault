@@ -21,6 +21,7 @@ public class ErrorResponseAuthenticationEntryPoint implements AuthenticationEntr
 
     private final JsonMapper jsonMapper; // Convierte objetos Java a JSON
 
+    // Responde con un ErrorResponse JSON y código 401 cuando no hay token válido.
     @Override
     public void commence(HttpServletRequest request,
                          HttpServletResponse response,

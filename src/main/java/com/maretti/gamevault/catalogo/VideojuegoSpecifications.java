@@ -3,6 +3,7 @@ package com.maretti.gamevault.catalogo;
 
 import org.springframework.data.jpa.domain.Specification;
 import java.math.BigDecimal;
+import java.time.LocalDate; // Permite filtrar por fechas
 
 public final class VideojuegoSpecifications {
 
@@ -112,6 +113,22 @@ public final class VideojuegoSpecifications {
                                 criteriaBuilder.literal("idApp") // Clave anidada
                         ),
                         idApp // Compara el valor extraído con el solicitado
+                );
+    }
+
+    // EJ4 · Filtro nuevo: videojuegos lanzados desde esa fecha (>=). Si es null, no filtra.
+    public static Specification<Videojuego> fechaDesdeLanzamiento(LocalDate fechaDesde) {
+
+        // Sin fecha no se aplica ningún filtro
+        if (fechaDesde == null) {
+            return Specification.unrestricted();
+        }
+
+        // fechaLanzamiento >= fechaDesde
+        return (root, query, criteriaBuilder) ->
+                criteriaBuilder.greaterThanOrEqualTo(
+                        root.get("fechaLanzamiento"),
+                        fechaDesde
                 );
     }
 

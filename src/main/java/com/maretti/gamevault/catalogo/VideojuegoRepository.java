@@ -7,8 +7,10 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.math.BigDecimal; // Permite recibir precios decimales
 import java.util.List; // Permite devolver varios videojuegos
 
+// Repositorio de videojuegos: CRUD, filtros dinámicos y consultas personalizadas.
 public interface VideojuegoRepository extends
         JpaRepository<Videojuego, Long>,        // Operaciones CRUD y paginación
         JpaSpecificationExecutor<Videojuego> { // Filtros dinámicos de la actividad 1.5
@@ -42,6 +44,15 @@ public interface VideojuegoRepository extends
 
 
 
+    // Consulta derivada del nombre del método: videojuegos de un estudio, del más caro al más barato.
+    List<Videojuego> findByEstudioIdOrderByPrecioDesc(Long estudioId);
+
+    // Consulta derivada: videojuegos cuyo título contiene el texto, sin distinguir mayúsculas.
+    List<Videojuego> findByTituloContainingIgnoreCase(String titulo);
+
+    // Consulta derivada: los cinco videojuegos con la fecha de lanzamiento más reciente.
+    List<Videojuego> findTop5ByOrderByFechaLanzamientoDesc();
+
     // Busca videojuegos por el identificador de aplicación de Nintendo Switch
     @Query(
             value = "SELECT * FROM videojuego WHERE detalles_plataforma -> 'switch' ->> 'idApp' = :idApp",
@@ -49,5 +60,32 @@ public interface VideojuegoRepository extends
     )
     List<Videojuego> buscarPorIdAppSwitchNativo(@Param("idApp") String idApp);
 
-}
+    // EJ1 · Consulta derivada: videojuegos con precio menor o igual que el máximo, del más barato al más caro.
+    List<Videojuego> findByPrecioLessThanEqualOrderByPrecio(BigDecimal max);
 
+    // EJ3 · Consulta derivada: cuenta cuántos videojuegos tiene un estudio (devuelve un número, no una lista).
+    long countByEstudioId(Long estudioId);
+
+    // EJ5 · Busca videojuegos por el identificador de aplicación de Steam (SQL nativo sobre el JSONB).
+    // ->> devuelve texto, por eso el parámetro es String.
+    @Query(
+            value = "SELECT * FROM videojuego WHERE detalles_plataforma -> 'steam' ->> 'idApp' = :idApp",
+            nativeQuery = true // Ejecuta SQL nativo de PostgreSQL
+    )
+    List<Videojuego> buscarPorIdAppSteamNativo(@Param("idApp") String idApp);
+
+    // EJ6 · Sube un 10 % el precio de todos los videojuegos de un estudio. Devuelve cuántos se modificaron.
+    @Modifying // Indica que la consulta modifica datos
+    @Query("""
+            UPDATE Videojuego v
+            SET v.precio = v.precio * 1.10
+            WHERE v.estudio.id = :estudioId
+            """)
+    int aplicarAumento(
+            @Param("estudioId") Long estudioId // ID del estudio afectado
+    );
+
+    // EJ8 · Consulta derivada: indica si ya existe un videojuego con ese título, sin distinguir mayúsculas.
+    boolean existsByTituloIgnoreCase(String titulo);
+
+}

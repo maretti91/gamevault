@@ -90,23 +90,28 @@ public class SecurityConfig {
                         // Autenticación
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/auth/me").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/cambiar-password").authenticated() // EJ13
 
                         // VideojuegoController
                         .requestMatchers(HttpMethod.GET, "/api/v1/videojuegos/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/videojuegos/descuento/*").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/api/v1/videojuegos").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/api/v1/videojuegos/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/videojuegos/incremento/*").hasRole("ADMIN") // EJ6
+                        .requestMatchers(HttpMethod.POST, "/api/v1/videojuegos").hasAnyRole("ADMIN", "MODERADOR") // EJ11
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/videojuegos/*").hasAnyRole("ADMIN", "MODERADOR") // EJ11
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/videojuegos/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/videojuegos/*/resenas").authenticated() // EJ9: crear reseña (el GET ya es público)
 
                         // EstudioController
+                        .requestMatchers(HttpMethod.GET, "/api/v1/estudios/por-pais").authenticated() // EJ12: va ANTES de la general (gana la primera que encaja)
                         .requestMatchers(HttpMethod.GET, "/api/v1/estudios/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/estudios/*/ajustar-precio").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/v1/estudios").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/v1/estudios/*").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/estudios/*").hasRole("ADMIN")
 
-                        // Monitorización: pública para healthchecks sin token (solo health, no /actuator/**)
+                        // Monitorización: pública para healthchecks sin token (solo health e info, no /actuator/**)
                         .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/actuator/info").permitAll() // EJ17
 
                         // Página de error interna de Spring Boot y documentación
                         .requestMatchers("/error").permitAll()
@@ -124,8 +129,11 @@ public class SecurityConfig {
 
                 .csrf(AbstractHttpConfigurer::disable) // Desactiva CSRF en esta práctica
 
-                // Activa la autenticación mediante JWT
+                // Activa la autenticación mediante JWT; sus errores (token inválido o caducado, rol insuficiente)
+                // también usan el formato ErrorResponse
                 .oauth2ResourceServer(oauth2 -> oauth2
+                        .authenticationEntryPoint(authenticationEntryPoint)
+                        .accessDeniedHandler(accessDeniedHandler)
                         .jwt(jwt -> jwt
                                 .jwtAuthenticationConverter(jwtAuthenticationConverter())
                         )

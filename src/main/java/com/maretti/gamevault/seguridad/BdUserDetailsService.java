@@ -11,6 +11,7 @@ public class BdUserDetailsService implements UserDetailsService {
 
     private final UsuarioRepository usuarioRepository; // Acceso a los usuarios de PostgreSQL
 
+    // Carga el usuario de PostgreSQL por su nombre para que Spring Security valide el login.
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
 

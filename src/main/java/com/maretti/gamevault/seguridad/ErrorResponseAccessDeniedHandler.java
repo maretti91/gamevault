@@ -21,6 +21,7 @@ public class ErrorResponseAccessDeniedHandler implements AccessDeniedHandler {
 
     private final JsonMapper jsonMapper;
 
+    // Responde con un ErrorResponse JSON y código 403 cuando el usuario no tiene permiso.
     @Override
     public void handle(HttpServletRequest request,
                        HttpServletResponse response,

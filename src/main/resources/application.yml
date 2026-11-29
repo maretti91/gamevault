@@ -5,3 +5,22 @@ spring:
 logging:
   level:
     org.springframework.security: DEBUG # Muestra en consola qué regla de seguridad decide cada petición
+
+management:
+  endpoint:
+    health:
+      show-details: always # Muestra el estado de cada componente (db...) en /actuator/health
+  endpoints:
+    web:
+      exposure:
+        include: health,info # EJ17 · Por defecto solo se expone health; hay que exponer también info
+  info:
+    defaults:
+      enabled: false # EJ17 · Apaga los datos automáticos (build, git...) para que solo salga lo nuestro
+    env:
+      enabled: true # EJ17 · Activa los datos escritos bajo "info:" (sin esto /actuator/info sale vacío)
+
+info:
+  app:
+    nombre: GameVault # EJ17 · /actuator/info devuelve {"app":{"nombre":"GameVault","version":"2.0"}}
+    version: "2.0"

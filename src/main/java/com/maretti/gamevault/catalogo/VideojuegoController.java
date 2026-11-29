@@ -8,6 +8,7 @@ import com.maretti.gamevault.catalogo.dto.VideojuegoFiltroDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag; // Agrupa los endpoints en Swagger
 
 import org.springdoc.core.annotations.ParameterObject; // Parámetros en Swagger
 
@@ -21,11 +22,13 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
 @RestController // Controlador REST
 @RequestMapping("/api/v1/videojuegos") // Ruta principal
+@Tag(name = "Videojuegos") // EJ16 · Agrupa los endpoints de este controller bajo «Videojuegos» en Swagger
 public class VideojuegoController {
 
     private final VideojuegoService videojuegoService;
@@ -54,9 +57,7 @@ public class VideojuegoController {
         return ResponseEntity.ok(pagina); // HTTP 200
     }
 
-    // Busca un videojuego por su ID.
-
-
+    // GET: busca un videojuego por su id (404 si no existe).
     @Operation(summary = "Obtener un videojuego por su id")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Videojuego encontrado"),
@@ -184,6 +185,83 @@ public class VideojuegoController {
         return ResponseEntity.ok(
                 videojuegoService.buscarPorIdAppSwitchNativo(idApp)
         ); // Devuelve los videojuegos encontrados
+    }
+
+    // GET: devuelve los cinco últimos lanzamientos.
+    @Operation(summary = "Los cinco videojuegos lanzados más recientemente")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Los cinco videojuegos con la fecha de lanzamiento más reciente, del más nuevo al más antiguo")
+    })
+    @GetMapping("/top") // Ruta: GET /api/v1/videojuegos/top
+    public ResponseEntity<List<VideojuegoResponseDTO>> getTopNovedades() {
+        return ResponseEntity.ok(videojuegoService.getTopNovedades()); // HTTP 200
+    }
+
+    // GET: lista los videojuegos de un estudio, buscando por su id.
+    @Operation(summary = "Listar los videojuegos de un estudio por su id, del más caro al más barato")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Videojuegos del estudio (lista vacía si no tiene ninguno o el id no existe)")
+    })
+    @GetMapping("/por-estudio/{estudioId}") // Ruta: GET /api/v1/videojuegos/por-estudio/1
+    public ResponseEntity<List<VideojuegoResponseDTO>> getPorEstudioId(
+            @PathVariable Long estudioId // Identificador del estudio recibido desde la URL
+    ) {
+        return ResponseEntity.ok(videojuegoService.buscarPorEstudioId(estudioId)); // HTTP 200
+    }
+
+    // GET: busca videojuegos por una parte del título.
+    @Operation(summary = "Buscar videojuegos cuyo título contiene un texto, sin distinguir mayúsculas")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Videojuegos cuyo título contiene el texto (lista vacía si no hay coincidencias)")
+    })
+    @GetMapping("/buscar") // Ruta: GET /api/v1/videojuegos/buscar?titulo=hades
+    public ResponseEntity<List<VideojuegoResponseDTO>> buscarPorTitulo(
+            @RequestParam String titulo // Texto que debe contener el título
+    ) {
+        return ResponseEntity.ok(videojuegoService.buscarPorTitulo(titulo)); // HTTP 200
+    }
+
+    // EJ1 · GET: lista los videojuegos con precio menor o igual que el máximo, del más barato al más caro.
+    @Operation(summary = "Listar los videojuegos con precio menor o igual al máximo")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Videojuegos cuyo precio es igual o menor al máximo")
+    })
+    @GetMapping("/baratos") // Ruta: GET /api/v1/videojuegos/baratos?max=10
+    public ResponseEntity<List<VideojuegoResponseDTO>> getBaratos(
+            @RequestParam BigDecimal max // Precio máximo recibido en la URL (después del ?)
+    ) {
+        return ResponseEntity.ok(videojuegoService.buscarBaratos(max)); // HTTP 200
+    }
+
+    // EJ5 · GET: busca videojuegos por el idApp de Steam, con SQL nativo.
+    @Operation(summary = "Filtrar videojuegos por idApp de Steam, con SQL nativo (ruta anidada)")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Videojuegos cuyo detallesPlataforma.steam.idApp coincide exactamente")
+    })
+    @GetMapping("/steam/{idApp}") // Ruta: GET /api/v1/videojuegos/steam/1145360
+    public ResponseEntity<List<VideojuegoResponseDTO>> getPorIdAppSteamNativo(
+            @PathVariable String idApp // idApp recibido dentro de la ruta
+    ) {
+        return ResponseEntity.ok(videojuegoService.buscarPorIdAppSteamNativo(idApp)); // HTTP 200
+    }
+
+    // EJ6 · POST: sube un 10 % el precio de los videojuegos de un estudio. Solo ADMIN.
+    @Operation(summary = "Aplicar un aumento del 10% a todos los videojuegos de un estudio")
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Aumento aplicado; el cuerpo indica cuántos videojuegos se han visto afectados"
+            )
+    })
+    @PostMapping("/incremento/{estudioId}") // Ruta: POST /api/v1/videojuegos/incremento/4
+    public ResponseEntity<Map<String, Integer>> aplicarAumento(
+            @PathVariable Long estudioId // Identificador del estudio recibido desde la URL
+    ) {
+        int actualizados = videojuegoService.aplicarAumento(estudioId); // Videojuegos modificados
+
+        return ResponseEntity.ok(
+                Map.of("actualizados", actualizados) // Devuelve {"actualizados": n}
+        );
     }
 
 }

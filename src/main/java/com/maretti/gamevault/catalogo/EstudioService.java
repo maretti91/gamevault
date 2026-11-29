@@ -2,6 +2,7 @@
 
 package com.maretti.gamevault.catalogo;
 
+import com.maretti.gamevault.catalogo.dto.EstudioConteoDTO;
 import com.maretti.gamevault.catalogo.dto.EstudioCreateDTO;
 import com.maretti.gamevault.catalogo.dto.EstudioRankingConPosicionDTO;
 import com.maretti.gamevault.catalogo.dto.EstudioRankingDTO;
@@ -21,14 +22,17 @@ public class EstudioService {
 
     private final EstudioRepository estudioRepository;
     private final JdbcTemplate jdbcTemplate; // Acceso SQL directo
+    private final VideojuegoRepository videojuegoRepository; // EJ3 · Cuenta los videojuegos de un estudio
 
     // Inyecta las dependencias del servicio.
     public EstudioService(
             EstudioRepository estudioRepository,
-            JdbcTemplate jdbcTemplate
+            JdbcTemplate jdbcTemplate,
+            VideojuegoRepository videojuegoRepository
     ) {
         this.estudioRepository = estudioRepository;
         this.jdbcTemplate = jdbcTemplate;
+        this.videojuegoRepository = videojuegoRepository;
     }
 
     // Consulta todos los estudios.
@@ -146,5 +150,27 @@ public class EstudioService {
                 .toList(); // Devuelve la lista de DTOs
     }
 
-}
+    // EJ2 · Busca los estudios de un país, ordenados por nombre, y los convierte a DTO.
+    @Transactional(readOnly = true)
+    public List<EstudioResponseDTO> buscarPorPais(String pais) {
 
+        return estudioRepository.buscarPorPais(pais)
+                .stream()           // Recorre los estudios encontrados
+                .map(this::mapToDTO) // Convierte cada entidad en su DTO de respuesta
+                .toList();          // Devuelve la lista de resultados
+    }
+
+    // EJ3 · Devuelve cuántos videojuegos tiene un estudio; lanza 404 si el estudio no existe.
+    @Transactional(readOnly = true)
+    public EstudioConteoDTO obtenerConteoPorEstudio(Long id) {
+
+        // Comprueba que el estudio existe.
+        estudioRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Estudio no encontrado"));
+
+        // Devuelve el id del estudio y su número de videojuegos.
+        return new EstudioConteoDTO(id, videojuegoRepository.countByEstudioId(id));
+    }
+
+}

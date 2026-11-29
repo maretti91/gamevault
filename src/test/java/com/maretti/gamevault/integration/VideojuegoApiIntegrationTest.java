@@ -66,6 +66,7 @@ class VideojuegoApiIntegrationTest {
         return ((Number) JsonPath.read(respuesta, "$.id")).longValue();
     }
 
+    // Test de integración: el filtro por plataforma devuelve el videojuego que sí tiene esa plataforma.
     @Test
     void filtrarPorPlataforma_DebeDevolverElVideojuego_CuandoLaTiene() throws Exception {
         String token = loginComoAdmin();
@@ -100,6 +101,7 @@ class VideojuegoApiIntegrationTest {
                 .andExpect(jsonPath("$.content[0].detallesPlataforma.steam.idApp").value(123)); // El JSON se ha persistido
     }
 
+    // Test de integración: el filtro por plataforma NO devuelve el videojuego que no la tiene.
     @Test
     void filtrarPorPlataforma_NoDebeDevolverElVideojuego_CuandoNoLaTiene() throws Exception {
         String token = loginComoAdmin();
@@ -129,6 +131,7 @@ class VideojuegoApiIntegrationTest {
                 .andExpect(jsonPath("$.content.length()").value(0));
     }
 
+    // Test de integración: crear un videojuego con un estudio inexistente devuelve 404.
     @Test
     void crearVideojuego_DebeDevolver404_CuandoElEstudioNoExiste() throws Exception {
         String token = loginComoAdmin();
@@ -150,6 +153,7 @@ class VideojuegoApiIntegrationTest {
                 .andExpect(jsonPath("$.path").value("/api/v1/videojuegos"));
     }
 
+    // Test de integración: actualizar con precio negativo devuelve 400 y no modifica el videojuego.
     @Test
     void actualizarVideojuego_DebeDevolver400_CuandoElPrecioEsNegativo() throws Exception {
         String token = loginComoAdmin();
@@ -160,7 +164,7 @@ class VideojuegoApiIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "titulo": "Hades",
+                                  "titulo": "Hades 400",
                                   "precio": 24.99,
                                   "fechaLanzamiento": "2020-09-17",
                                   "estudioId": %d
@@ -194,6 +198,7 @@ class VideojuegoApiIntegrationTest {
                 .andExpect(jsonPath("$.precio").value(24.99));
     }
 
+    // Test de integración: actualizar un videojuego inexistente devuelve 404.
     @Test
     void actualizarVideojuego_DebeDevolver404_CuandoElVideojuegoNoExiste() throws Exception {
         String token = loginComoAdmin();
@@ -217,6 +222,7 @@ class VideojuegoApiIntegrationTest {
                 .andExpect(jsonPath("$.path").value("/api/v1/videojuegos/999999"));
     }
 
+    // Test de integración: un usuario sin rol ADMIN/MODERADOR no puede actualizar (403).
     @Test
     void actualizarVideojuego_DebeDevolver403_CuandoElUsuarioNoEsAdmin() throws Exception {
         String adminToken = loginComoAdmin();
@@ -227,7 +233,7 @@ class VideojuegoApiIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "titulo": "Hades",
+                                  "titulo": "Hades 403",
                                   "precio": 24.99,
                                   "fechaLanzamiento": "2020-09-17",
                                   "estudioId": %d
@@ -282,7 +288,45 @@ class VideojuegoApiIntegrationTest {
         // El videojuego no se ha modificado
         mockMvc.perform(get("/api/v1/videojuegos/" + videojuegoId))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.titulo").value("Hades"))
+                .andExpect(jsonPath("$.titulo").value("Hades 403"))
                 .andExpect(jsonPath("$.precio").value(24.99));
     }
+
+    // EJ8 · Test de integración: crear un videojuego con un título ya existente (aunque cambien las mayúsculas) devuelve 409.
+    @Test
+    void crearVideojuego_DebeDevolver409_CuandoElTituloYaExiste() throws Exception {
+        String token = loginComoAdmin();
+        Long estudioId = crearEstudio(token, "Supergiant Games");
+        String titulo = "Celeste " + UUID.randomUUID(); // Único para no chocar con otros tests
+
+        // Primera creación: correcta (201)
+        mockMvc.perform(post("/api/v1/videojuegos")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "titulo": "%s",
+                                  "precio": 19.99,
+                                  "fechaLanzamiento": "2018-01-25",
+                                  "estudioId": %d
+                                }
+                                """.formatted(titulo, estudioId)))
+                .andExpect(status().isCreated());
+
+        // Segunda creación con el mismo título en MAYÚSCULAS: rechazada con 409 (IgnoreCase)
+        mockMvc.perform(post("/api/v1/videojuegos")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "titulo": "%s",
+                                  "precio": 19.99,
+                                  "fechaLanzamiento": "2018-01-25",
+                                  "estudioId": %d
+                                }
+                                """.formatted(titulo.toUpperCase(), estudioId)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409));
+    }
+
 }

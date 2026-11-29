@@ -1,3 +1,12 @@
+# Copia este fichero como application-dev-local.yml (no se sube a Git) y rellena los valores.
 gamevault:
   admin:
-    password: pon-aqui-tu-propia-contraseña
+    password: pon-aqui-tu-propia-contraseña # Contraseña del usuario admin que crea UsuariosSeed
+  jwt:
+    secret: pon-aqui-un-secreto-de-al-menos-32-caracteres # HS256 exige 32 caracteres o más
+
+# Solo si ejecutas la aplicación fuera del Dev Container (por ejemplo, desde IntelliJ en tu equipo),
+# descomenta esto para que apunte a tu PostgreSQL local en lugar del host "postgres":
+# spring:
+#   datasource:
+#     url: jdbc:postgresql://localhost:5432/gamevault_db

@@ -1,4 +1,6 @@
-
+-- Datos de prueba de GameVault: 7 estudios y 18 videojuegos, con sus plataformas en JSONB.
+-- No se ejecuta solo (spring.sql.init.mode: never): lánzalo a mano contra gamevault_db.
+-- Primero vacía las tablas y reinicia los identificadores.
 TRUNCATE TABLE videojuego, estudio RESTART IDENTITY CASCADE;
 
 INSERT INTO estudio (nombre, pais) VALUES

@@ -14,6 +14,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 
+import java.math.BigDecimal; // Precios decimales
 import java.util.List;
 
 @Service // Servicio que contiene la lógica de negocio
@@ -44,6 +45,12 @@ public class VideojuegoService {
     @Transactional
     public VideojuegoResponseDTO create(VideojuegoCreateDTO dto) {
 
+        // EJ8 · Si ya existe un videojuego con ese título (sin distinguir mayúsculas) lanza 409 y no guarda nada.
+        if (videojuegoRepository.existsByTituloIgnoreCase(dto.titulo())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Ya existe un videojuego con ese título");
+        }
+
         Estudio estudio = estudioRepository.findById(dto.estudioId())
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Estudio no encontrado"));
@@ -54,7 +61,7 @@ public class VideojuegoService {
         videojuego.setPrecio(dto.precio());
         videojuego.setFechaLanzamiento(dto.fechaLanzamiento());
         videojuego.setEstudio(estudio);
-        videojuego.setDetallesPlataforma(dto.detallesPlataforma()); // NUEVO: guarda el JSON de las plataformas
+        videojuego.setDetallesPlataforma(dto.detallesPlataforma()); // Guarda el JSON de las plataformas
 
         Videojuego guardado = videojuegoRepository.save(videojuego);
 
@@ -77,7 +84,7 @@ public class VideojuegoService {
         videojuego.setPrecio(dto.precio());
         videojuego.setFechaLanzamiento(dto.fechaLanzamiento());
         videojuego.setEstudio(estudio);
-        videojuego.setDetallesPlataforma(dto.detallesPlataforma()); // NUEVO: reemplaza el JSON anterior
+        videojuego.setDetallesPlataforma(dto.detallesPlataforma()); // Reemplaza por completo el JSON anterior
 
         Videojuego guardado = videojuegoRepository.save(videojuego);
 
@@ -103,7 +110,7 @@ public class VideojuegoService {
                 v.getPrecio(),
                 v.getFechaLanzamiento(),
                 v.getEstudio().getNombre(),
-                v.getDetallesPlataforma() // NUEVO: incluye las plataformas en la respuesta
+                v.getDetallesPlataforma() // Incluye las plataformas en la respuesta
         );
     }
 
@@ -114,15 +121,15 @@ public class VideojuegoService {
             Pageable pageable
     ) {
 
-
-// Combina los seis filtros con AND.
+        // Combina los siete filtros con AND.
         Specification<Videojuego> specification =
                 VideojuegoSpecifications.tituloContiene(filtro.titulo())
                         .and(VideojuegoSpecifications.precioMayorOIgualA(filtro.precioMin()))
                         .and(VideojuegoSpecifications.precioMenorOIgualA(filtro.precioMax()))
                         .and(VideojuegoSpecifications.perteneceAlEstudio(filtro.estudioId()))
                         .and(VideojuegoSpecifications.disponibleEnPlataforma(filtro.plataforma()))
-                        .and(VideojuegoSpecifications.conIdAppSwitch(filtro.idAppSwitch())); // NUEVO: filtro por idApp de Switch
+                        .and(VideojuegoSpecifications.conIdAppSwitch(filtro.idAppSwitch())) // Filtra por el idApp de Switch
+                        .and(VideojuegoSpecifications.fechaDesdeLanzamiento(filtro.fechaDesde())); // EJ4 · Filtra por fecha de lanzamiento
 
 
         // Ejecuta la consulta filtrada y paginada.
@@ -172,6 +179,64 @@ public class VideojuegoService {
                 .stream()           // Recorre los videojuegos encontrados
                 .map(this::mapToDTO) // Convierte cada entidad en su DTO de respuesta
                 .toList();          // Devuelve la lista de resultados
+    }
+
+    // Lista los videojuegos de un estudio por su id, del más caro al más barato (consulta derivada).
+    @Transactional(readOnly = true)
+    public List<VideojuegoResponseDTO> buscarPorEstudioId(Long estudioId) {
+
+        return videojuegoRepository.findByEstudioIdOrderByPrecioDesc(estudioId)
+                .stream()           // Recorre los videojuegos encontrados
+                .map(this::mapToDTO) // Convierte cada entidad en su DTO de respuesta
+                .toList();          // Devuelve la lista de resultados
+    }
+
+    // Busca videojuegos cuyo título contiene el texto indicado (consulta derivada).
+    @Transactional(readOnly = true)
+    public List<VideojuegoResponseDTO> buscarPorTitulo(String titulo) {
+
+        return videojuegoRepository.findByTituloContainingIgnoreCase(titulo)
+                .stream()           // Recorre los videojuegos encontrados
+                .map(this::mapToDTO) // Convierte cada entidad en su DTO de respuesta
+                .toList();          // Devuelve la lista de resultados
+    }
+
+    // Devuelve los cinco últimos lanzamientos (consulta derivada).
+    @Transactional(readOnly = true)
+    public List<VideojuegoResponseDTO> getTopNovedades() {
+
+        return videojuegoRepository.findTop5ByOrderByFechaLanzamientoDesc()
+                .stream()           // Recorre los videojuegos encontrados
+                .map(this::mapToDTO) // Convierte cada entidad en su DTO de respuesta
+                .toList();          // Devuelve la lista de resultados
+    }
+
+    // EJ1 · Busca los videojuegos con precio menor o igual que el máximo y los convierte a DTO.
+    @Transactional(readOnly = true)
+    public List<VideojuegoResponseDTO> buscarBaratos(BigDecimal max) {
+
+        return videojuegoRepository.findByPrecioLessThanEqualOrderByPrecio(max)
+                .stream()           // Recorre los videojuegos encontrados
+                .map(this::mapToDTO) // Convierte cada entidad en su DTO de respuesta
+                .toList();          // Devuelve la lista de resultados
+    }
+
+    // EJ5 · Busca videojuegos por el idApp de Steam mediante SQL nativo.
+    @Transactional(readOnly = true)
+    public List<VideojuegoResponseDTO> buscarPorIdAppSteamNativo(String idApp) {
+
+        return videojuegoRepository.buscarPorIdAppSteamNativo(idApp)
+                .stream()           // Recorre los videojuegos encontrados
+                .map(this::mapToDTO) // Convierte cada entidad en su DTO de respuesta
+                .toList();          // Devuelve la lista de resultados
+    }
+
+    // EJ6 · Sube un 10 % el precio de los videojuegos de un estudio; devuelve cuántos se actualizaron.
+    @Transactional // Permite modificar los datos dentro de una transacción
+    public int aplicarAumento(Long estudioId) {
+
+        // Ejecuta el UPDATE y devuelve la cantidad de videojuegos modificados.
+        return videojuegoRepository.aplicarAumento(estudioId);
     }
 
 }

@@ -19,8 +19,8 @@ public class OpenApiConfig {
 
         return new OpenAPI()
                 .info(new Info()
-                        .title("Mi GameVault") // Título de la API
-                        .version("v1") // Versión
+                        .title("GameVault API") // Título de la API
+                        .version("v2") // Versión
                         .description("API de mi propio GameVault, curso 2026/2027."))
 
                 // Define la autenticación mediante JWT
